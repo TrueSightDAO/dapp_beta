@@ -419,6 +419,11 @@
                     <input type="email" id="ownerEmailInput" autocomplete="email" placeholder="owner@example.com">
                 </div>
                 <div class="form-row">
+                    <label for="buyerNameInput">Buyer Name</label>
+                    <p class="hint">Optional. From <strong>Agroverse QR codes</strong> column AI when present. A cash sale frequently has no buyer name or email at all — leave both blank rather than guessing; an omitted field leaves the ledger cell empty instead of writing a placeholder.</p>
+                    <input type="text" id="buyerNameInput" autocomplete="name" placeholder="Jane Doe">
+                </div>
+                <div class="form-row">
                     <label id="stripeSessionLabel">Stripe Session ID</label>
                     <p class="hint">Sessions from <strong>Stripe Social Media Checkout ID</strong> where column <strong>P</strong> is still blank (plus this QR&rsquo;s row if already linked). Type to filter.</p>
                     <input type="hidden" id="stripeSessionInput" value="">
@@ -602,6 +607,7 @@
         const cashProceedsSelect = document.getElementById('cashProceedsSelect');
         const listSalesMetadata = document.getElementById('list-sales-metadata');
         const ownerEmailInput = document.getElementById('ownerEmailInput');
+        const buyerNameInput = document.getElementById('buyerNameInput');
         const stripeSessionInput = document.getElementById('stripeSessionInput');
         const stripeSelectCombobox = document.getElementById('stripeSelectCombobox');
         const stripeDropdownContainer = document.getElementById('stripeDropdownContainer');
@@ -697,6 +703,7 @@
 
         function clearSalesMetadataFields() {
             if (ownerEmailInput) ownerEmailInput.value = '';
+            if (buyerNameInput) buyerNameInput.value = '';
             setStripeSessionValue('');
             if (trackingNumberInput) trackingNumberInput.value = '';
             initShippingProviderSelect();
@@ -1439,6 +1446,7 @@
             document.getElementById('summarySoldBy').textContent = soldByName || 'N/A';
             document.getElementById('summaryCashProceeds').textContent = cashName || 'N/A';
             document.getElementById('summaryOwnerEmail').textContent = ownerEmailVal || '(none)';
+            document.getElementById('summaryBuyerName').textContent = buyerNameVal || '(none)';
             document.getElementById('summaryStripeSession').textContent = stripeSessionVal || '(none)';
             document.getElementById('summaryShippingProvider').textContent = shippingProvVal || '(none)';
             document.getElementById('summaryTrackingNumber').textContent = trackingVal || '(none)';
