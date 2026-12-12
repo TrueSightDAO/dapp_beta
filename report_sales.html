@@ -419,6 +419,11 @@
                     <input type="email" id="ownerEmailInput" autocomplete="email" placeholder="owner@example.com">
                 </div>
                 <div class="form-row">
+                    <label for="buyerNameInput">Buyer Name</label>
+                    <p class="hint">Optional. From <strong>Agroverse QR codes</strong> column AI when present. A cash sale often has no buyer name or email — leave it blank rather than guessing, since an omitted field leaves the ledger cell empty instead of recording a plausible-but-wrong name.</p>
+                    <input type="text" id="buyerNameInput" autocomplete="name" placeholder="Leave blank if unknown">
+                </div>
+                <div class="form-row">
                     <label id="stripeSessionLabel">Stripe Session ID</label>
                     <p class="hint">Sessions from <strong>Stripe Social Media Checkout ID</strong> where column <strong>P</strong> is still blank (plus this QR&rsquo;s row if already linked). Type to filter.</p>
                     <input type="hidden" id="stripeSessionInput" value="">
@@ -512,6 +517,10 @@
                     <span class="summary-value" id="summaryOwnerEmail"></span>
                 </div>
                 <div class="summary-row">
+                    <span class="summary-label">Buyer Name:</span>
+                    <span class="summary-value" id="summaryBuyerName"></span>
+                </div>
+                <div class="summary-row">
                     <span class="summary-label">Stripe Session ID:</span>
                     <span class="summary-value" id="summaryStripeSession"></span>
                 </div>
@@ -602,6 +611,7 @@
         const cashProceedsSelect = document.getElementById('cashProceedsSelect');
         const listSalesMetadata = document.getElementById('list-sales-metadata');
         const ownerEmailInput = document.getElementById('ownerEmailInput');
+        const buyerNameInput = document.getElementById('buyerNameInput');
         const stripeSessionInput = document.getElementById('stripeSessionInput');
         const stripeSelectCombobox = document.getElementById('stripeSelectCombobox');
         const stripeDropdownContainer = document.getElementById('stripeDropdownContainer');
@@ -697,6 +707,7 @@
 
         function clearSalesMetadataFields() {
             if (ownerEmailInput) ownerEmailInput.value = '';
+            if (buyerNameInput) buyerNameInput.value = '';
             setStripeSessionValue('');
             if (trackingNumberInput) trackingNumberInput.value = '';
             initShippingProviderSelect();
@@ -1427,7 +1438,7 @@
             await submitSalesReport(fileToShare, fileName, lastQrParam, contributorSelect.value, cashProceedsSelect ? cashProceedsSelect.value : contributorSelect.value, salePrice);
         }
 
-        function renderSalesSummary(requestHash, qrParam, salePrice, soldByName, cashName, ownerEmailVal, stripeSessionVal, shippingProvVal, trackingVal) {
+        function renderSalesSummary(requestHash, qrParam, salePrice, soldByName, cashName, ownerEmailVal, buyerNameVal, stripeSessionVal, shippingProvVal, trackingVal) {
             const txHashDisplay = document.getElementById('txHashDisplay');
             const txHashValue = document.getElementById('txHashValue');
             txHashValue.textContent = requestHash;
@@ -1439,6 +1450,8 @@
             document.getElementById('summarySoldBy').textContent = soldByName || 'N/A';
             document.getElementById('summaryCashProceeds').textContent = cashName || 'N/A';
             document.getElementById('summaryOwnerEmail').textContent = ownerEmailVal || '(none)';
+            const summaryBuyerNameEl = document.getElementById('summaryBuyerName');
+            if (summaryBuyerNameEl) summaryBuyerNameEl.textContent = buyerNameVal || '(none)';
             document.getElementById('summaryStripeSession').textContent = stripeSessionVal || '(none)';
             document.getElementById('summaryShippingProvider').textContent = shippingProvVal || '(none)';
             document.getElementById('summaryTrackingNumber').textContent = trackingVal || '(none)';
@@ -1452,6 +1465,7 @@
             const privateKey = localStorage.getItem('privateKey');
             const telegramLink = 'https://t.me/TrueSightDAO';
             const ownerEmailVal = (ownerEmailInput && ownerEmailInput.value ? ownerEmailInput.value : '').trim();
+            const buyerNameVal = (buyerNameInput && buyerNameInput.value ? buyerNameInput.value : '').trim();
             const stripeSessionVal = (stripeSessionInput && stripeSessionInput.value ? stripeSessionInput.value : '').trim();
             const shippingProvVal = (shippingProviderSelect && shippingProviderSelect.value !== undefined && shippingProviderSelect.value !== null
                 ? String(shippingProviderSelect.value) : '').trim();
@@ -1460,7 +1474,7 @@
             const whatsappLink = 'https://wa.me/?text=' + encodeURIComponent(`[SALES EVENT]\n- Item: ${qrParam}\n- Sales price: $${salePrice}\n- Sold by: ${soldByName}\n- Cash proceeds collected by: ${cashName}\n--------`);
 
             try {
-                const requestText = `[SALES EVENT]\n- Item: ${qrParam}\n- Sales price: $${salePrice}\n- Sold by: ${soldByName}\n- Cash proceeds collected by: ${cashName}\n- Owner email: ${ownerEmailVal || '(none)'}\n- Stripe Session ID: ${stripeSessionVal || '(none)'}\n- Shipping Provider: ${shippingProvVal || '(none)'}\n- Tracking number: ${trackingVal || '(none)'}\n- Attached Filename: ${fileName || 'None'}\n- Submission Source: ${window.location.href}\n--------`;
+                const requestText = `[SALES EVENT]\n- Item: ${qrParam}\n- Sales price: $${salePrice}\n- Sold by: ${soldByName}\n- Cash proceeds collected by: ${cashName}\n- Owner email: ${ownerEmailVal || '(none)'}\n- Buyer Name: ${buyerNameVal || '(none)'}\n- Stripe Session ID: ${stripeSessionVal || '(none)'}\n- Shipping Provider: ${shippingProvVal || '(none)'}\n- Tracking number: ${trackingVal || '(none)'}\n- Attached Filename: ${fileName || 'None'}\n- Submission Source: ${window.location.href}\n--------`;
                 const privateKeyObj = await window.crypto.subtle.importKey(
                     "pkcs8",
                     base64ToArrayBuffer(privateKey),
@@ -1509,7 +1523,7 @@
                     updateReportButtonState();
                     
                     // Show transaction hash and sales summary
-                    renderSalesSummary(requestHash, qrParam, salePrice, soldByName, cashName, ownerEmailVal, stripeSessionVal, shippingProvVal, trackingVal);
+                    renderSalesSummary(requestHash, qrParam, salePrice, soldByName, cashName, ownerEmailVal, buyerNameVal, stripeSessionVal, shippingProvVal, trackingVal);
                 } else {
                     if (isMobileDevice()) {
                         if (navigator.share) {
@@ -1528,7 +1542,7 @@
                             }
                         }
                         // Show transaction hash and sales summary
-                        renderSalesSummary(requestHash, qrParam, salePrice, soldByName, cashName, ownerEmailVal, stripeSessionVal, shippingProvVal, trackingVal);
+                        renderSalesSummary(requestHash, qrParam, salePrice, soldByName, cashName, ownerEmailVal, buyerNameVal, stripeSessionVal, shippingProvVal, trackingVal);
                     } else {
                         if (await copyToClipboard(shareText)) {
                             reportOutput.innerHTML = `Internet or server not available. Report copied to clipboard. Please paste it into our <a href="${telegramLink}" target="_blank">Telegram</a> or <a href="${whatsappLink}" target="_blank">WhatsApp</a> channels.`;
@@ -1538,7 +1552,7 @@
                             reportOutput.className = 'error';
                         }
                         // Show transaction hash and sales summary
-                        renderSalesSummary(requestHash, qrParam, salePrice, soldByName, cashName, ownerEmailVal, stripeSessionVal, shippingProvVal, trackingVal);
+                        renderSalesSummary(requestHash, qrParam, salePrice, soldByName, cashName, ownerEmailVal, buyerNameVal, stripeSessionVal, shippingProvVal, trackingVal);
                     }
                 }
             } catch (err) {
