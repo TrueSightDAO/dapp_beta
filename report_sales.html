@@ -414,13 +414,13 @@
             </div>
             <div id="list-sales-metadata" style="display: none;">
                 <div class="form-row">
-                    <label for="ownerEmailInput">Owner email</label>
-                    <p class="hint">From <strong>Agroverse QR codes</strong> column L when present. You may edit before submitting.</p>
+                    <label for="ownerEmailInput">Owner email <span style="color:#666;font-weight:normal;">(becomes Buyer Email on sale)</span></label>
+                    <p class="hint">The single email on this bag&rsquo;s <strong>Agroverse QR codes</strong> record (column L), pre-filled when present &mdash; you may edit before submitting. A sale transfers the bag, so the <strong>buyer becomes the new owner</strong>: this one value is submitted as both <code>Owner email</code> and <code>Buyer Email</code>, and it is what the bag&rsquo;s record email becomes. There is no separate buyer-email column.</p>
                     <input type="email" id="ownerEmailInput" autocomplete="email" placeholder="owner@example.com">
                 </div>
                 <div class="form-row">
                     <label for="buyerNameInput">Buyer Name</label>
-                    <p class="hint">Optional. From <strong>Agroverse QR codes</strong> column AI when present. A cash sale often has no buyer name or email — leave it blank rather than guessing, since an omitted field leaves the ledger cell empty instead of recording a plausible-but-wrong name.</p>
+                    <p class="hint">Optional. From <strong>Agroverse QR codes</strong> column AI when present. A cash sale often has no buyer name &mdash; leave it blank rather than guessing, since an omitted field leaves the ledger cell empty instead of recording a plausible-but-wrong name. This goes to <strong>Agroverse QR codes</strong> column AI. The buyer&rsquo;s <em>email</em> is the Owner email field above &mdash; same record, same value.</p>
                     <input type="text" id="buyerNameInput" autocomplete="name" placeholder="Leave blank if unknown">
                 </div>
                 <div class="form-row">
@@ -513,7 +513,7 @@
                     <span class="summary-value" id="summaryCashProceeds"></span>
                 </div>
                 <div class="summary-row">
-                    <span class="summary-label">Owner Email:</span>
+                    <span class="summary-label">Owner / Buyer Email:</span>
                     <span class="summary-value" id="summaryOwnerEmail"></span>
                 </div>
                 <div class="summary-row">
@@ -1474,7 +1474,7 @@
             const whatsappLink = 'https://wa.me/?text=' + encodeURIComponent(`[SALES EVENT]\n- Item: ${qrParam}\n- Sales price: $${salePrice}\n- Sold by: ${soldByName}\n- Cash proceeds collected by: ${cashName}\n--------`);
 
             try {
-                const requestText = `[SALES EVENT]\n- Item: ${qrParam}\n- Sales price: $${salePrice}\n- Sold by: ${soldByName}\n- Cash proceeds collected by: ${cashName}\n- Owner email: ${ownerEmailVal || '(none)'}\n- Buyer Name: ${buyerNameVal || '(none)'}\n- Stripe Session ID: ${stripeSessionVal || '(none)'}\n- Shipping Provider: ${shippingProvVal || '(none)'}\n- Tracking number: ${trackingVal || '(none)'}\n- Attached Filename: ${fileName || 'None'}\n- Submission Source: ${window.location.href}\n--------`;
+                const requestText = `[SALES EVENT]\n- Item: ${qrParam}\n- Sales price: $${salePrice}\n- Sold by: ${soldByName}\n- Cash proceeds collected by: ${cashName}\n- Owner email: ${ownerEmailVal || '(none)'}\n- Buyer Email: ${ownerEmailVal || '(none)'}\n- Buyer Name: ${buyerNameVal || '(none)'}\n- Stripe Session ID: ${stripeSessionVal || '(none)'}\n- Shipping Provider: ${shippingProvVal || '(none)'}\n- Tracking number: ${trackingVal || '(none)'}\n- Attached Filename: ${fileName || 'None'}\n- Submission Source: ${window.location.href}\n--------`;
                 const privateKeyObj = await window.crypto.subtle.importKey(
                     "pkcs8",
                     base64ToArrayBuffer(privateKey),

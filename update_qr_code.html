@@ -346,7 +346,7 @@
             </div>
 
             <div class="form-row">
-                <label for="memberSelectCombobox">Associate Member <span class="optional">(optional)</span></label>
+                <label for="memberSelectCombobox">Associated Member <span class="optional">(optional)</span></label>
                 <div style="position: relative;">
                     <div id="memberSelectCombobox" class="combobox-display">
                         <span id="memberSelectDisplay" style="color: #999;">Loading members...</span>
@@ -381,9 +381,27 @@
             </div>
 
             <div class="form-row">
-                <label for="email_input">Email Address <span class="optional">(optional)</span></label>
+                <label for="email_input">Owner / Buyer email <span class="optional">(optional)</span></label>
                 <input type="email" id="email_input" placeholder="owner@example.com">
                 <div class="help-text" id="emailHelpText">Update the owner's email address (leave empty to keep current email)</div>
+            </div>
+
+            <div class="form-row">
+                <label for="buyer_name_input">Buyer Name <span class="optional">(optional)</span></label>
+                <input type="text" id="buyer_name_input" placeholder="Leave blank if unknown" autocomplete="name">
+                <div class="help-text">The end customer the bag was sold to. Written to <strong>Agroverse QR codes</strong> column AI. Leave blank to keep unchanged.</div>
+            </div>
+
+            <div class="form-row">
+                <label for="guardian_name_input">Tree Guardian Name <span class="optional">(optional)</span></label>
+                <input type="text" id="guardian_name_input" placeholder="Name on the SunMint certificate" autocomplete="off">
+                <div class="help-text">The human named on the SunMint <em>Certificate of Tree Guardianship</em>. Written to <strong>Agroverse QR codes</strong> column AD. Only set this from an explicit source document. Leave blank to keep unchanged.</div>
+            </div>
+
+            <div class="form-row">
+                <label for="guardian_email_input">Tree Guardian Email <span class="optional">(optional)</span></label>
+                <input type="email" id="guardian_email_input" placeholder="guardian@example.com" autocomplete="off">
+                <div class="help-text">The address the tree-guardian notification is sent to. Written to <strong>Agroverse QR codes</strong> column AJ. Frequently <em>different</em> from the owner/buyer email &mdash; a parent buys, a child is the guardian. Leave blank to keep unchanged.</div>
             </div>
 
             <div class="form-row" id="stripe-metadata-section">
@@ -878,13 +896,19 @@
                 statusHelpText.className = 'help-text';
             }
             if (emailHelpText) {
-                emailHelpText.textContent = 'Update the owner\'s email address (leave empty to keep current email)';
+                emailHelpText.textContent = 'Update the owner / buyer email - the single email on this bag\'s record (leave empty to keep current)';
                 emailHelpText.className = 'help-text';
             }
         }
 
         async function selectQRCode(qrKey, qrName) {
             lastQrParam = qrKey;
+            // KAN-275: clear the optional identity fields so one bag's buyer/guardian values
+            // are never carried over onto a different bag.
+            ['buyer_name_input', 'guardian_name_input', 'guardian_email_input'].forEach(function (id) {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
             const qrSelectDisplay = document.getElementById('qrSelectDisplay');
             const qrDropdownContainer = document.getElementById('qrDropdownContainer');
             const qrSearchInput = document.getElementById('qrSearchInput');
@@ -1062,7 +1086,21 @@
                                  status.trim().toUpperCase() !== currentStatus;
             const emailChanged = email && email.trim().toLowerCase() !== currentEmail && email.trim() !== '';
 
-            if (!memberChanged && !statusChanged && !emailChanged && !stripeChanged) {
+            // KAN-275: Buyer Name / Tree Guardian Name / Tree Guardian Email.
+            // Emitted only when non-empty AND different from the loaded record, matching the
+            // 'no change' convention in tokenomics process_qr_code_updates.js.
+            const buyerNameEl = document.getElementById('buyer_name_input');
+            const guardianNameEl = document.getElementById('guardian_name_input');
+            const guardianEmailEl = document.getElementById('guardian_email_input');
+            const buyerNameNow = (buyerNameEl && buyerNameEl.value ? buyerNameEl.value : '').trim();
+            const guardianNameNow = (guardianNameEl && guardianNameEl.value ? guardianNameEl.value : '').trim();
+            const guardianEmailNow = (guardianEmailEl && guardianEmailEl.value ? guardianEmailEl.value : '').trim();
+            const buyerNameChanged = !!buyerNameNow && buyerNameNow !== (currentQrCodeData.buyer_name || '').trim();
+            const guardianNameChanged = !!guardianNameNow && guardianNameNow !== (currentQrCodeData.guardian_name || '').trim();
+            const guardianEmailChanged = !!guardianEmailNow && guardianEmailNow !== (currentQrCodeData.guardian_email || '').trim();
+
+            if (!memberChanged && !statusChanged && !emailChanged && !stripeChanged &&
+                !buyerNameChanged && !guardianNameChanged && !guardianEmailChanged) {
                 reportOutput.textContent = 'Please make at least one change to update.';
                 reportOutput.className = 'error';
                 reportOutput.style.display = 'block';
@@ -1143,6 +1181,19 @@
                     attrPairs.push(['New Email', email]);
                 }
 
+                // KAN-275: canonical labels exactly as the GAS extractor expects them.
+                if (buyerNameChanged) {
+                    attrPairs.push(['Buyer Name', buyerNameNow]);
+                }
+
+                if (guardianNameChanged) {
+                    attrPairs.push(['Tree Guardian Name', guardianNameNow]);
+                }
+
+                if (guardianEmailChanged) {
+                    attrPairs.push(['Tree Guardian Email', guardianEmailNow]);
+                }
+
                 if (stripeChanged) {
                     attrPairs.push(['Stripe Session ID', stripeSessNow]);
                     attrPairs.push(['Shipping Provider', shipNow]);
@@ -1198,6 +1249,10 @@
                         document.getElementById('status_select').value = '';
                         document.getElementById('email_input').value = '';
                         document.getElementById('email_input').placeholder = 'owner@example.com';
+                        ['buyer_name_input', 'guardian_name_input', 'guardian_email_input'].forEach(function (id) {
+                            const el = document.getElementById(id);
+                            if (el) el.value = '';
+                        });
                         setStripeSessionValue('');
                         initShippingProviderSelect();
                         setShippingProviderSelectFromSheet('');
